@@ -124,6 +124,35 @@ export default function Home() {
             <Clock size={14} />
             {clock || '--:--'}
           </div>
+          <header className="sticky top-0 z-20 bg-slate-950/80 backdrop-blur border-b border-slate-800 px-4 md:px-8 py-3 flex items-center justify-between gap-2">
+  <span className="md:hidden font-bold text-emerald-400">30-Day Planner</span>
+  <span className="hidden md:block text-sm text-slate-400">
+    {NAV.find(n => n.id === tab)?.label}
+  </span>
+
+  <div className="flex items-center gap-2">
+    {/* Mobile Backup / Restore icons */}
+    <button
+      onClick={exportData}
+      title="Export Backup (.json)"
+      className="md:hidden p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800"
+    >
+      <Download size={16} />
+    </button>
+    <label
+      title="Restore Backup (.json)"
+      className="md:hidden p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 cursor-pointer"
+    >
+      <Upload size={16} />
+      <input type="file" accept=".json" onChange={importJson} className="hidden" />
+    </label>
+
+    <div className="flex items-center gap-2 text-xs font-mono bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full text-emerald-400">
+      <Clock size={14} />
+      {clock || '--:--'}
+    </div>
+  </div>
+</header>
         </header>
 
         <main className="flex-1 p-4 md:p-8 pb-24 md:pb-8 overflow-y-auto max-w-5xl w-full mx-auto">
