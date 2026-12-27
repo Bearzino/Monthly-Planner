@@ -1,6 +1,7 @@
 'use client';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../library/db';
+import { pushToCloud } from '../library/sync';
 
 const HABIT_COLS = [
   { key: 'wake', label: 'Wake 04:00' },
@@ -77,9 +78,13 @@ export default function HabitsTab() {
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggle(row.id, col.key, checked)}
+                      
                       className="w-4 h-4 accent-emerald-500"
                     />
                     {col.label}
+                    
+                    await pushToCloud();
+
                   </label>
                 );
               })}

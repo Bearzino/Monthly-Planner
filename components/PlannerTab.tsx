@@ -172,6 +172,7 @@ export default function PlannerTab() {
                     placeholder="Add activity..."
                     className="flex-1 bg-transparent border-b border-transparent focus:border-emerald-500 outline-none py-1 text-sm text-slate-100 placeholder:text-slate-600"
                   />
+                  await pushToCloud();
                 </div>
               );
             })}

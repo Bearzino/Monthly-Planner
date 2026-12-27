@@ -9,6 +9,7 @@ import DashboardTab from '../components/DashboardTab';
 import HabitsTab from '../components/HabitsTab';
 import FinancesTab from '../components/FinancesTab';
 import ReviewTab from '../components/ReviewTab';
+import { pushToCloud, pullFromCloud } from '../library/sync';
 
 const NAV = [
   { id: 'planner', label: '30-Day Planner', short: 'Planner', icon: Calendar },
@@ -34,6 +35,7 @@ export default function Home() {
     if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(console.error);
   }
+  pullFromCloud()
   },
   
   
@@ -124,11 +126,28 @@ export default function Home() {
             <Clock size={14} />
             {clock || '--:--'}
           </div>
+          <button
+             onClick={async () => {
+           await pushToCloud();
+           alert('Synced to cloud ☁️');
+           }}
+           className="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-medium">
+          ☁ Push
+          </button>
+
+         <button
+         onClick={async () => {
+         const ok = await pullFromCloud();
+         alert(ok ? 'Pulled from cloud ⬇' : 'No cloud backup found');
+         }}
+         className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium">⬇ Pull
+         </button>
+         
           <header className="sticky top-0 z-20 bg-slate-950/80 backdrop-blur border-b border-slate-800 px-4 md:px-8 py-3 flex items-center justify-between gap-2">
-  <span className="md:hidden font-bold text-emerald-400">30-Day Planner</span>
-  <span className="hidden md:block text-sm text-slate-400">
-    {NAV.find(n => n.id === tab)?.label}
-  </span>
+         <span className="md:hidden font-bold text-emerald-400">30-Day Planner</span>
+         <span className="hidden md:block text-sm text-slate-400">
+         {NAV.find(n => n.id === tab)?.label}
+         </span>
 
   <div className="flex items-center gap-2">
     {/* Mobile Backup / Restore icons */}
