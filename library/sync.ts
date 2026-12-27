@@ -1,14 +1,22 @@
 import { createClient } from '@supabase/supabase-js';
 import { db } from './db';
 
-export const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
 const STATE_ID = 'master-planner';
 
+function getSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !key) {
+    throw new Error('Supabase env vars are missing. Check Vercel Environment Variables.');
+  }
+
+  return createClient(url, key);
+}
+
 export async function pushToCloud() {
+  const supabase = getSupabase();
+
   const data = {
     plans: await db.plans.toArray(),
     habits: await db.habits.toArray(),
@@ -16,21 +24,27 @@ export async function pushToCloud() {
     finances: await db.finances.toArray(),
     reviews: await db.reviews.toArray(),
   };
+
   const { error } = await supabase
     .from('planner_state')
     .upsert({ id: STATE_ID, data, updated_at: new Date().toISOString() });
+
   if (error) console.error('Push error:', error);
 }
 
 export async function pullFromCloud() {
+  const supabase = getSupabase();
+
   const { data, error } = await supabase
     .from('planner_state')
     .select('data')
     .eq('id', STATE_ID)
     .single();
+
   if (error || !data?.data) return false;
 
   const d = data.data;
+
   await db.transaction(
     'rw',
     db.plans,
@@ -44,6 +58,7 @@ export async function pullFromCloud() {
       await db.habitDays.clear();
       await db.finances.clear();
       await db.reviews.clear();
+
       if (d.plans?.length) await db.plans.bulkPut(d.plans);
       if (d.habits?.length) await db.habits.bulkPut(d.habits);
       if (d.habitDays?.length) await db.habitDays.bulkPut(d.habitDays);
@@ -51,5 +66,6 @@ export async function pullFromCloud() {
       if (d.reviews?.length) await db.reviews.bulkPut(d.reviews);
     }
   );
+
   return true;
 }
