@@ -194,7 +194,7 @@ export default function PlannerTab() {
                     onChange={async (e) => {
                       if (!dayPlan?.id) return;
                       await db.plans.update(dayPlan.id, { [item.key]: e.target.checked });
-
+                      await pushToCloud();
                     }}
                     className="w-4 h-4 accent-emerald-500"
                   />
@@ -211,7 +211,6 @@ export default function PlannerTab() {
                 onBlur={async (e) => {
                   if (!dayPlan?.id) return;
                   await db.plans.update(dayPlan.id, { notes: e.target.value });
-         
                 }}
                 placeholder="Add notes for the day..."
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm"
