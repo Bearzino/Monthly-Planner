@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../library/db';
 import ExcelImport from './ExcelImport';
 import { Trash2 } from 'lucide-react';
+import { pushToCloud } from '@/library/sync';
 
 const SLOTS = [
   { key: 'slot_0400', label: '04:00–04:15', tag: 'Wake & Prep', start: 240, end: 255 },
@@ -57,6 +58,7 @@ export default function PlannerTab() {
   const updateSlot = async (key: string, value: string) => {
     if (!dayPlan?.id) return;
     await db.plans.update(dayPlan.id, { [key]: value });
+    pushToCloud()
   };
 
   return (
@@ -193,6 +195,7 @@ export default function PlannerTab() {
                     onChange={async (e) => {
                       if (!dayPlan?.id) return;
                       await db.plans.update(dayPlan.id, { [item.key]: e.target.checked });
+                      pushToCloud()
                     }}
                     className="w-4 h-4 accent-emerald-500"
                   />

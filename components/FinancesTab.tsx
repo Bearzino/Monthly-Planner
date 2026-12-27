@@ -37,6 +37,7 @@ export default function FinancesTab() {
         category: source || description || 'Expense',
         amount: exp,
         note: note.trim(),
+        
       });
     }
     setSource('');
