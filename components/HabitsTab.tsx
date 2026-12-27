@@ -1,7 +1,7 @@
 'use client';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../library/db';
-import { pushToCloud } from '../library/sync';
+import { pushToCloud, pullFromCloud } from '../library/sync';
 
 const HABIT_COLS = [
   { key: 'wake', label: 'Wake 04:00' },
@@ -24,11 +24,13 @@ export default function HabitsTab() {
     const updated = { ...row, [key]: !current };
     const score = HABIT_COLS.filter(c => Boolean((updated as any)[c.key])).length;
     await db.habitDays.update(id, { [key]: !current, score });
+    await pushToCloud();
   };
 
   const saveNotes = async (id: number | undefined, notes: string) => {
     if (id == null) return;
     await db.habitDays.update(id, { notes });
+    await pushToCloud();
   };
 
   const totalScore = (habitDays ?? []).reduce((sum, d) => sum + (d.score || 0), 0);
@@ -78,13 +80,9 @@ export default function HabitsTab() {
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggle(row.id, col.key, checked)}
-                      
                       className="w-4 h-4 accent-emerald-500"
                     />
                     {col.label}
-                    
-                    await pushToCloud();
-
                   </label>
                 );
               })}
